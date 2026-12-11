@@ -620,7 +620,7 @@ let st="";for(let i=0;i<70;i++){const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.
 $("stars").innerHTML=st;
 /* sonido: música y efectos originales, sintetizados en el navegador */
 const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,nextT=0,duck=1;
- try{on=localStorage.getItem("pao-sonido2")!=="0"}catch(e){}
+ try{on=localStorage.getItem("pao-sonido3")!=="0"}catch(e){}
  const f=m=>440*2**((m-69)/12);
  const init=()=>{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();
    master=ac.createGain();master.gain.value=on?1:0;master.connect(ac.destination);
@@ -671,7 +671,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
   blow(){const t=ac.currentTime;noise(t,.9,.35,900,"bandpass",sfx,{to:300,q:.7,a:.12})},
   boom(){const t=ac.currentTime;tone(t,500+Math.random()*400,.35,"sine",.05,sfx,{to:1800});noise(t+.32,1.1,.32,700,"lowpass",sfx,{to:90});noise(t+.36,.6,.06,5000,"highpass")}};
  const play=n=>{if(on&&init())fx[n]&&fx[n]()};
- const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido2",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
+ const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido3",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
  return {init,music,theme,now:()=>cur,dbg:()=>({audio:ac?ac.state:"sin iniciar",musica:!!timer,tema:cur,sonido:on}),play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
@@ -686,7 +686,7 @@ window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidd
  dock.hidden=false;SND.setDuck(0);document.querySelectorAll(".cas").forEach(c=>c.classList.toggle("on",c.closest(".lv")?.dataset.mus===k))};
 let firstSong=false;
 const newestKey=()=>{const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"sangil"};
-document.addEventListener("click",e=>{if(firstSong||e.target.closest(".dk-x,#snd,.cas,.pol,.film button"))return;firstSong=true;if(SND.isOn())playSong(newestKey())},true);
+document.addEventListener("click",e=>{if(firstSong||e.target.closest(".dk-x,#snd,.cas,.pol,.film button"))return;firstSong=true;playSong(newestKey())},true);
 const closeDock=()=>{dock.hidden=true;dock.innerHTML="";dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
 document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();return}
  const c=e.target.closest(".cas");if(c){const lv=c.closest(".lv");if(lv)playSong(lv.dataset.mus);return}
@@ -699,7 +699,7 @@ document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();
  const wake=e=>{if(e.target.closest&&e.target.closest("#snd"))return;if(!SND.isOn())return;const b=document.body;if(b.classList.contains("jugando")||b.classList.contains("st1")){pick();SND.music(2);if(b.classList.contains("jugando")&&!(e.target.closest&&e.target.closest(".rocola,#okm,.cakeFull,.lb")))window.autoSong&&autoSong()}};
  ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,wake,{passive:true}));}
 {const sb=$("snd"),paint=()=>{sb.classList.toggle("off",!SND.isOn());sb.setAttribute("aria-pressed",String(!SND.isOn()));sb.setAttribute("aria-label",SND.isOn()?"Silenciar música y sonidos":"Activar música y sonidos")};paint();
- sb.addEventListener("click",()=>{const was=SND.isOn();SND.toggle();if(!was){SND.music(document.body.classList.contains("st1")?2:1)}paint()});
+ sb.addEventListener("click",()=>{const was=SND.isOn();SND.toggle();if(was){const d=document.getElementById("dock");if(d&&!d.hidden)d.querySelector(".dk-x").click()}if(!was){SND.music(document.body.classList.contains("st1")?2:1)}paint()});
 }
 let hg="";for(let x=950;x<1120;x+=12){const t=(x-938)/190,y=200+260*t*(1-t);hg+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="335"/>`}
 $("hangers").innerHTML=hg;
