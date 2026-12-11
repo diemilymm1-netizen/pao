@@ -594,7 +594,7 @@ let st="";for(let i=0;i<70;i++){const h=Math.sin(i*12.9898)*43758.5453,f=h-Math.
 $("stars").innerHTML=st;
 /* sonido: música y efectos originales, sintetizados en el navegador */
 const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,nextT=0,duck=1;
- try{on=localStorage.getItem("pao-sonido")!=="0"}catch(e){}
+ try{on=localStorage.getItem("pao-sonido2")!=="0"}catch(e){}
  const f=m=>440*2**((m-69)/12);
  const init=()=>{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ac=new AC();
    master=ac.createGain();master.gain.value=on?1:0;master.connect(ac.destination);
@@ -627,7 +627,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
    if(s%2===0){const m=th.mel[bar%th.mel.length][s/2];if(m)tone(t,f(m),S*1.8,th.lead,th.leadG*g,mus,{a:.01,echo:true})}};
  const sched=()=>{while(nextT<ac.currentTime+.15){if(step===0&&want!==cur&&TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4;bar=0}
    play1(nextT,step);nextT+=S16;if(++step===16){step=0;bar++}}};
- const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(!timer){nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
+ const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
  const theme=n=>{want=n};
  const setDuck=v=>{duck=v};
  const fx={
@@ -645,15 +645,20 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
   blow(){const t=ac.currentTime;noise(t,.9,.35,900,"bandpass",sfx,{to:300,q:.7,a:.12})},
   boom(){const t=ac.currentTime;tone(t,500+Math.random()*400,.35,"sine",.05,sfx,{to:1800});noise(t+.32,1.1,.32,700,"lowpass",sfx,{to:90});noise(t+.36,.6,.06,5000,"highpass")}};
  const play=n=>{if(on&&init())fx[n]&&fx[n]()};
- const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
+ const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido2",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
  return {init,music,theme,now:()=>cur,play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
-{let tq=0;const pick=()=>{tq=0;const el=document.elementFromPoint(innerWidth/2,innerHeight/2);if(!el||el.closest(".err,.cakeFull,.lb,.shade,.map.zoom,#snd"))return;const m=el.closest("[data-mus]");SND.theme(m?m.dataset.mus:"main")};
- addEventListener("scroll",()=>{if(!tq)tq=setTimeout(pick,250)},{passive:true});}
+{let tq=0;
+ const base=()=>{const big=document.getElementById("big");if(big&&!big.hidden)return"main";const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"main"};
+ const pick=()=>{tq=0;const el=document.elementFromPoint(innerWidth/2,innerHeight/2);if(el&&el.closest(".err,.cakeFull,.lb,.shade,.map.zoom,#snd"))return;const m=el&&el.closest("[data-mus]");SND.theme(m&&!m.classList.contains("locked")?m.dataset.mus:base())};
+ window.addEventListener("load",pick);setTimeout(pick,300);
+ addEventListener("scroll",()=>{if(!tq)tq=setTimeout(pick,250)},{passive:true});
+ const wake=e=>{if(e.target.closest&&e.target.closest("#snd"))return;if(!SND.isOn())return;const b=document.body;if(b.classList.contains("jugando")||b.classList.contains("st1")){pick();SND.music(2)}};
+ ["click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,wake,{passive:true}));}
 {const sb=$("snd"),paint=()=>{sb.classList.toggle("off",!SND.isOn());sb.setAttribute("aria-pressed",String(!SND.isOn()));sb.setAttribute("aria-label",SND.isOn()?"Silenciar música y sonidos":"Activar música y sonidos")};paint();
  sb.addEventListener("click",()=>{const was=SND.isOn();SND.toggle();if(!was){SND.music(document.body.classList.contains("st1")?2:1)}paint()});
- document.addEventListener("pointerdown",e=>{if(e.target.closest("#snd"))return;if(document.body.classList.contains("jugando")&&SND.isOn())SND.music(2)},{once:true})}
+}
 let hg="";for(let x=950;x<1120;x+=12){const t=(x-938)/190,y=200+260*t*(1-t);hg+=`<line x1="${x}" y1="${y.toFixed(1)}" x2="${x}" y2="335"/>`}
 $("hangers").innerHTML=hg;
 $("nodes").innerHTML=[[196,390,"#ff809f"],[640,400,"#99adff"],[1040,352,"#83e2ca"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="22" fill="${c}" opacity=".25"/><circle cx="${x}" cy="${y}" r="13" fill="#0b0a10" stroke="${c}" stroke-width="4"/><circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`).join("");
