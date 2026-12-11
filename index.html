@@ -397,6 +397,16 @@ body.fw #fx{z-index:95}
 .snd:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .vid{max-width:920px;margin:0 auto;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center;text-align:left}
+.rocola{margin:14px 0 6px}
+.cas{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;padding:10px 16px 10px 12px;border-radius:16px;border:1.5px solid var(--line);background:#0b0a10;color:var(--mint);cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
+.cas:hover,.cas:focus-visible{border-color:var(--mint);transform:translateY(-2px);outline:none}
+.cas svg{width:56px;flex:none}.cas svg circle{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cas span{flex:1;font:500 14px Fredoka,sans-serif;color:var(--soft);line-height:1.3}.cas b{display:block;font-size:17px;color:var(--ink)}
+.cas i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#000;font-size:14px}
+.rocola .yt{position:relative;max-width:420px;border-radius:16px;overflow:hidden;border:1.5px solid var(--mint);background:#000}
+.rocola iframe{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0}
+.rocola .x{position:absolute;top:8px;right:8px;z-index:1;border:0;border-radius:14px;padding:5px 10px;background:#000c;color:var(--ink);font:500 13px Fredoka,sans-serif;cursor:pointer}
 .savid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:28px;margin-top:40px}
 .savid figure{margin:0;text-align:center;max-width:100%}
 .savid video{display:block;height:min(70vh,560px);max-width:100%;border-radius:20px;border:3px solid var(--mint);background:#000;box-shadow:0 18px 40px #000c,0 0 30px #83e2ca33}
@@ -649,6 +659,11 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
  return {init,music,theme,now:()=>cur,dbg:()=>({audio:ac?ac.state:"sin iniciar",musica:!!timer,tema:cur,sonido:on}),play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
+document.addEventListener("click",e=>{const c=e.target.closest(".cas"),x=e.target.closest(".rocola .x");
+ const closeAll=()=>document.querySelectorAll(".rocola").forEach(r=>{if(r.dataset.html){r.innerHTML=r.dataset.html;delete r.dataset.html}});
+ if(c){const r=c.closest(".rocola");closeAll();r.dataset.html=r.innerHTML;
+  r.innerHTML=`<div class="yt"><button type="button" class="x">Cerrar ✕</button><iframe src="https://www.youtube-nocookie.com/embed/${r.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="${c.getAttribute("aria-label")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;SND.setDuck(0)}
+ if(x){closeAll();SND.setDuck(1)}});
 {let tq=0;
  const base=()=>{const big=document.getElementById("big");if(big&&!big.hidden)return"main";const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"main"};
  const pick=()=>{tq=0;const el=document.elementFromPoint(innerWidth/2,innerHeight/2);if(el&&el.closest(".err,.cakeFull,.lb,.shade,.map.zoom,#snd"))return;const m=el&&el.closest("[data-mus]");SND.theme(m&&!m.classList.contains("locked")?m.dataset.mus:base())};
@@ -707,8 +722,10 @@ $("count").innerHTML=left>0?`Nivel final en<b>${left} ${left===1?"día":"días"}
 const pol=(k,c,extra="")=>`<figure class="pol" ${extra}><img src="img/${k}.jpg" alt="Foto: ${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
 const fan=(ph,li)=>{const m=ph.length;return ph.map((p,i)=>{const k=i-(m-1)/2;return pol(p[0],p[1],`tabindex="0" role="button" aria-label="Ampliar foto: ${p[1]}" data-l="${li}" data-i="${i}" style="--i:${i};--z:${m-i};--r0:${(i%2?3:-3)*(i+1)/2};--x:${(k*Math.min(30,100/(m-1))).toFixed(1)};--y:${Math.abs(k)*6-4};--r:${(k*Math.min(9,34/(m-1))).toFixed(1)}"`)}).join("")};
 const MUS=["sangil","pamplona","gatas","halloween","sf","playa","explora"];
+const SONGS={sangil:["nUiFq-a81gk","No digas lo siento","Don Tetto"],pamplona:["5iIwl4jqVOw","Fuego","Bomba Estéreo"],gatas:["KxlIYwQH6IY","Sin despertar","Kudai"],halloween:["kP6_nlTdPgI","Narcisista por excelencia","PXNDX"],sf:["8iJMOBcPQyg","Frijolero","Molotov"],playa:["bxWxXncl53U","Soy yo","Bomba Estéreo"],explora:["1D3tSv9LQlE","So payaso","Extremoduro"]};
+const songHTML=k=>{const g=SONGS[k];return g?`<div class="rocola" data-yt="${g[0]}"><button type="button" class="cas" aria-label="Poner ${g[1]} de ${g[2]}"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="36" rx="6" fill="#0b0a10" stroke="currentColor" stroke-width="2.5"/><rect x="12" y="9" width="40" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/><circle cx="43" cy="16" r="4" fill="currentColor"/><path d="M16 38l4-8h24l4 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${g[1]}</b>${g[2]}</span><i>▶</i></button></div>`:""};
 const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}" data-mus="${x.mus||MUS[li]||"main"}">
- <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p><div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
+ <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p>${songHTML(x.mus||MUS[li])}<div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
  <div class="scene">${x.icons.map((c,i)=>`<span class="fl" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--c:${C[c[1]]};--d:${i*1.3}">${ic(c[0])}</span>`).join("")}<div class="stack">${fan(x.ph.slice(0,6),li)}</div></div>${x.ph.length>6?`<div class="film" aria-label="Todas las fotos de este recuerdo">${x.ph.map((p,i)=>`<button data-l="${li}" data-i="${i}" aria-label="Ver foto: ${p[1]}"><img src="img/${p[0]}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
  <div class="lock">Nivel bloqueado<small>Se abre el ${x.d} de diciembre</small></div></article>`;
 (()=>{const b=document.body,p1=document.querySelector(".p1"),p2=document.querySelector(".p2"),err=$("err");
