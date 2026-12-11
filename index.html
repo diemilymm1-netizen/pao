@@ -683,8 +683,8 @@ $("tap").innerHTML="<span>Toca la ruta</span>";
 window.autoSong=(force)=>{const big=document.getElementById("big");if(big&&!big.hidden)return false;
  const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")],lv=op[op.length-1];if(!lv)return false;
  const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();let done=false;try{done=localStorage.getItem("pao-cancion")===k}catch(e){}
- if(done&&!force)return false;const c=lv.querySelector(".cas");if(!c)return false;try{localStorage.setItem("pao-cancion",k)}catch(e){}
- c.click();setTimeout(()=>lv.scrollIntoView({behavior:"smooth",block:"center"}),120);return true};
+ if(done&&!force)return false;try{localStorage.setItem("pao-cancion",k)}catch(e){}
+ playSong(lv.dataset.mus);setTimeout(()=>lv.scrollIntoView({behavior:"smooth",block:"center"}),120);return true};
 const dock=document.getElementById("dock");let dockId="";
 let spAPI=null,ctrl=null,pend=null;
 window.onSpotifyIframeApiReady=API=>{spAPI=API;if(pend){const k=pend;pend=null;dockId="";playSong(k)}};
@@ -763,7 +763,7 @@ const MUS=["sangil","pamplona","gatas","halloween","sf","playa","explora"];
 const SONGS={sangil:["3e2W5jHkrLTzTOaL8Eqx52","No digas lo siento","Don Tetto"],pamplona:["4MvZ76WfNDmkVeQKmqzkah","Fuego","Bomba Estéreo"],gatas:["1Cafs1zrIyOzF8XPmkSI4p","Sin despertar","Kudai"],halloween:["0UnHWoSWcpN6LrdrNwKWAk","Narcisista por excelencia","PXNDX"],sf:["5YyetAy34sgROhslaW3BZc","Frijolero","Molotov"],playa:["4Egb5xP6cniUx0kgZd5zLB","Soy yo","Bomba Estéreo"],explora:["5HSpMRUC4m3L3q48to2Kmu","So payaso","Extremoduro"]};
 const songHTML=k=>{const g=SONGS[k];return g?`<div class="rocola" data-yt="${g[0]}"><button type="button" class="cas" aria-label="Poner ${g[1]} de ${g[2]}"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="36" rx="6" fill="#0b0a10" stroke="currentColor" stroke-width="2.5"/><rect x="12" y="9" width="40" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/><circle cx="43" cy="16" r="4" fill="currentColor"/><path d="M16 38l4-8h24l4 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${g[1]}</b>${g[2]}</span><i>▶</i></button></div>`:""};
 const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}" data-mus="${x.mus||MUS[li]||"main"}">
- <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p>${songHTML(x.mus||MUS[li])}<div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
+ <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p><div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
  <div class="scene">${x.icons.map((c,i)=>`<span class="fl" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--c:${C[c[1]]};--d:${i*1.3}">${ic(c[0])}</span>`).join("")}<div class="stack">${fan(x.ph.slice(0,6),li)}</div></div>${x.ph.length>6?`<div class="film" aria-label="Todas las fotos de este recuerdo">${x.ph.map((p,i)=>`<button data-l="${li}" data-i="${i}" aria-label="Ver foto: ${p[1]}"><img src="img/${p[0]}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
  <div class="lock">Nivel bloqueado<small>Se abre el ${x.d} de diciembre</small></div></article>`;
 (()=>{const b=document.body,p1=document.querySelector(".p1"),p2=document.querySelector(".p2"),err=$("err");
