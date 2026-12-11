@@ -409,9 +409,9 @@ body.fw #fx{z-index:95}
 .cas.on{border-color:var(--mint);box-shadow:0 0 24px #83e2ca44}.cas.on i{background:var(--sun)}
 .dock{position:fixed;left:16px;bottom:16px;z-index:99;width:min(356px,calc(100vw - 92px));border-radius:16px;overflow:hidden;background:#0b0a10;border:1.5px solid var(--mint);box-shadow:0 18px 40px #000c,0 0 30px #83e2ca33;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
 .dock[hidden]{display:none}
-.dock iframe{display:block;width:100%;height:200px;border:0}
+.dock{overflow:visible;background:transparent;border:0;box-shadow:0 14px 34px #000c}.dock iframe{display:block;width:100%;height:80px;border:0;border-radius:12px}
 .dk-t{padding:8px 44px 8px 14px;font:500 13px Fredoka,sans-serif;color:var(--soft);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t b{color:var(--ink);font-size:15px;margin-right:6px}
-.dk-x{position:absolute;top:5px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff14;color:var(--ink);cursor:pointer;font-size:14px}
+.dk-x{position:absolute;top:-12px;right:-12px;z-index:2;box-shadow:0 2px 8px #000;background:#1d1b24;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff14;color:var(--ink);cursor:pointer;font-size:14px}
 .dk-x:focus-visible{outline:3px solid var(--sun)}
 .cas{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;padding:10px 16px 10px 12px;border-radius:16px;border:1.5px solid var(--line);background:#0b0a10;color:var(--mint);cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
 .cas:hover,.cas:focus-visible{border-color:var(--mint);transform:translateY(-2px);outline:none}
@@ -681,13 +681,19 @@ window.autoSong=(force)=>{const big=document.getElementById("big");if(big&&!big.
  if(done&&!force)return false;const c=lv.querySelector(".cas");if(!c)return false;try{localStorage.setItem("pao-cancion",k)}catch(e){}
  c.click();setTimeout(()=>lv.scrollIntoView({behavior:"smooth",block:"center"}),120);return true};
 const dock=document.getElementById("dock");let dockId="";
-window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidden)return;dockId=g[0];
- dock.innerHTML=`<div class="dk-t"><b>${g[1]}</b><span>${g[2]}</span></div><button type="button" class="dk-x" aria-label="Cerrar la canción">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&playsinline=1" title="${g[1]}, de ${g[2]}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
- dock.hidden=false;SND.setDuck(0);document.querySelectorAll(".cas").forEach(c=>c.classList.toggle("on",c.closest(".lv")?.dataset.mus===k))};
+let spAPI=null,ctrl=null,pend=null;
+window.onSpotifyIframeApiReady=API=>{spAPI=API;if(pend){const k=pend;pend=null;dockId="";playSong(k)}};
+window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidden){ctrl&&ctrl.resume&&ctrl.resume();return}dockId=g[0];const uri="spotify:track:"+g[0];
+ dock.hidden=false;SND.setDuck(0);document.querySelectorAll(".cas").forEach(c=>c.classList.toggle("on",c.closest(".lv")?.dataset.mus===k));
+ if(!dock.querySelector(".dk-x"))dock.insertAdjacentHTML("afterbegin",'<button type="button" class="dk-x" aria-label="Cerrar la canción">✕</button><div id="sp"></div>');
+ if(ctrl){ctrl.loadUri(uri);ctrl.play();return}
+ if(!spAPI){pend=k;dockId="";const el=document.getElementById("sp");el.innerHTML=`<iframe src="https://open.spotify.com/embed/track/${g[0]}?theme=0" title="${g[1]}, de ${g[2]}" allow="autoplay; clipboard-write; encrypted-media" loading="eager"></iframe>`;return}
+ const el=document.getElementById("sp");el.innerHTML="";const host=document.createElement("div");el.appendChild(host);
+ spAPI.createController(host,{uri,width:"100%",height:80,theme:"dark"},c=>{ctrl=c;c.addListener("ready",()=>c.play());c.play()})};
 let firstSong=false;
 const newestKey=()=>{const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"sangil"};
 document.addEventListener("click",e=>{if(firstSong||e.target.closest(".dk-x,#snd,.cas,.pol,.film button"))return;firstSong=true;playSong(newestKey())},true);
-const closeDock=()=>{dock.hidden=true;dock.innerHTML="";dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
+const closeDock=()=>{if(ctrl&&ctrl.pause)ctrl.pause();dock.hidden=true;dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
 document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();return}
  const c=e.target.closest(".cas");if(c){const lv=c.closest(".lv");if(lv)playSong(lv.dataset.mus);return}
  const ph=e.target.closest(".pol[data-l],.film button[data-l]");if(ph){const lv=ph.closest(".lv");if(lv&&!lv.classList.contains("locked"))playSong(lv.dataset.mus)}});
@@ -749,7 +755,7 @@ $("count").innerHTML=left>0?`Nivel final en<b>${left} ${left===1?"día":"días"}
 const pol=(k,c,extra="")=>`<figure class="pol" ${extra}><img src="img/${k}.jpg" alt="Foto: ${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
 const fan=(ph,li)=>{const m=ph.length;return ph.map((p,i)=>{const k=i-(m-1)/2;return pol(p[0],p[1],`tabindex="0" role="button" aria-label="Ampliar foto: ${p[1]}" data-l="${li}" data-i="${i}" style="--i:${i};--z:${m-i};--r0:${(i%2?3:-3)*(i+1)/2};--x:${(k*Math.min(30,100/(m-1))).toFixed(1)};--y:${Math.abs(k)*6-4};--r:${(k*Math.min(9,34/(m-1))).toFixed(1)}"`)}).join("")};
 const MUS=["sangil","pamplona","gatas","halloween","sf","playa","explora"];
-const SONGS={sangil:["nUiFq-a81gk","No digas lo siento","Don Tetto"],pamplona:["5iIwl4jqVOw","Fuego","Bomba Estéreo"],gatas:["KxlIYwQH6IY","Sin despertar","Kudai"],halloween:["kP6_nlTdPgI","Narcisista por excelencia","PXNDX"],sf:["8iJMOBcPQyg","Frijolero","Molotov"],playa:["bxWxXncl53U","Soy yo","Bomba Estéreo"],explora:["1D3tSv9LQlE","So payaso","Extremoduro"]};
+const SONGS={sangil:["3e2W5jHkrLTzTOaL8Eqx52","No digas lo siento","Don Tetto"],pamplona:["4MvZ76WfNDmkVeQKmqzkah","Fuego","Bomba Estéreo"],gatas:["1Cafs1zrIyOzF8XPmkSI4p","Sin despertar","Kudai"],halloween:["0UnHWoSWcpN6LrdrNwKWAk","Narcisista por excelencia","PXNDX"],sf:["5YyetAy34sgROhslaW3BZc","Frijolero","Molotov"],playa:["4Egb5xP6cniUx0kgZd5zLB","Soy yo","Bomba Estéreo"],explora:["5HSpMRUC4m3L3q48to2Kmu","So payaso","Extremoduro"]};
 const songHTML=k=>{const g=SONGS[k];return g?`<div class="rocola" data-yt="${g[0]}"><button type="button" class="cas" aria-label="Poner ${g[1]} de ${g[2]}"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="36" rx="6" fill="#0b0a10" stroke="currentColor" stroke-width="2.5"/><rect x="12" y="9" width="40" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/><circle cx="43" cy="16" r="4" fill="currentColor"/><path d="M16 38l4-8h24l4 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${g[1]}</b>${g[2]}</span><i>▶</i></button></div>`:""};
 const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}" data-mus="${x.mus||MUS[li]||"main"}">
  <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p>${songHTML(x.mus||MUS[li])}<div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
@@ -857,5 +863,6 @@ if(open(18)){
 }
 }
 </script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
 </body>
 </html>
