@@ -627,7 +627,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
    if(s%2===0){const m=th.mel[bar%th.mel.length][s/2];if(m)tone(t,f(m),S*1.8,th.lead,th.leadG*g,mus,{a:.01,echo:true})}};
  const sched=()=>{while(nextT<ac.currentTime+.15){if(step===0&&want!==cur&&TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4;bar=0}
    play1(nextT,step);nextT+=S16;if(++step===16){step=0;bar++}}};
- const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
+ const BGM=false;const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(BGM&&!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
  const theme=n=>{want=n};
  const setDuck=v=>{duck=v};
  const fx={
