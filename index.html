@@ -606,17 +606,29 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
   const a=o.a||.005;ga.gain.setValueAtTime(0,t);ga.gain.linearRampToValueAtTime(g,t+a);ga.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(ga);ga.connect(dest||sfx);if(o.echo)ga.connect(dly);os.start(t);os.stop(t+dur+.05)};
  const noise=(t,dur,g,fr,type,dest,o={})=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),ga=ac.createGain();s.buffer=nb;s.loop=true;fl.type=type||"lowpass";fl.frequency.setValueAtTime(fr,t);if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,t+dur);fl.Q.value=o.q||1;
   ga.gain.setValueAtTime(o.a?0:g,t);if(o.a)ga.gain.linearRampToValueAtTime(g,t+o.a);ga.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(ga);ga.connect(dest||sfx);s.start(t);s.stop(t+dur+.05)};
- /* música: progresión C G Am F a 112 bpm */
- const S16=60/112/4,CH=[[48,[0,4,7]],[43,[0,4,7]],[45,[0,3,7]],[41,[0,4,7]]],ARP=[0,1,2,1,0,1,2,3,0,1,2,1,0,2,1,3],
-  MEL=[[76,0,79,76,74,72,0,0],[74,0,71,74,79,0,74,0],[72,0,76,72,69,0,72,74],[72,0,0,69,72,0,77,76],[76,79,84,0,83,79,0,76],[74,0,79,0,83,81,79,0],[81,0,79,76,72,0,76,0],[77,0,76,74,72,0,0,0]];
- const sched=()=>{while(nextT<ac.currentTime+.15){const t=nextT,s=step,[r,iv]=CH[bar%4],tn=[...iv.map(i=>r+12+i),r+24],g=duck;
-   tone(t,f(tn[ARP[s]]+12),S16*.9,"triangle",.07*g,mus);
-   if([0,6,8,14].includes(s))tone(t,f(r-12+(s===6||s===14?12:0)),S16*1.8,"sawtooth",.06*g,mus,{a:.01});
-   if(lvl>1){if([0,8,10].includes(s)){tone(t,150,.18,"sine",.5*g,mus,{to:45})}
-    if(s===4||s===12)noise(t,.14,.12*g,1800,"highpass",mus);if(s%2===0)noise(t,.03,.035*g,7000,"highpass",mus);
-    if(s%2===0){const m=MEL[bar%8][s/2];if(m)tone(t,f(m),S16*1.8,"square",.035*g,mus,{a:.01,echo:true})}}
-   nextT+=S16;if(++step===16){step=0;bar++}}};
+ /* música original: un tema por nivel, cambia al compás */
+ const TH={"main":{"bpm":112,"ch":[[48,[0,4,7]],[43,[0,4,7]],[45,[0,3,7]],[41,[0,4,7]]],"chord":"arp","bass":[[0,0],[6,12],[8,0],[14,12]],"bassT":"sawtooth","kick":[0,8,10],"snare":[4,12],"hat":[0,2,4,6,8,10,12,14],"lead":"square","leadG":0.035,"mel":[[76,0,79,76,74,72,0,0],[74,0,71,74,79,0,74,0],[72,0,76,72,69,0,72,74],[72,0,0,69,72,0,77,76],[76,79,84,0,83,79,0,76],[74,0,79,0,83,81,79,0],[81,0,79,76,72,0,76,0],[77,0,76,74,72,0,0,0]]},"sangil":{"bpm":150,"ch":[[40,[0,3,7]],[36,[0,4,7]],[43,[0,4,7]],[38,[0,4,7]]],"chord":"power","bass":[[0,0],[2,0],[4,0],[6,0],[8,0],[10,0],[12,0],[14,0]],"bassT":"sawtooth","kick":[0,6,8,10],"snare":[4,12],"hat":[0,2,4,6,8,10,12,14],"lead":"square","leadG":0.03,"mel":[[76,76,79,76,74,71,0,0],[72,72,76,72,71,67,0,0],[74,74,79,78,79,81,0,79],[78,0,74,0,78,79,78,74]]},"pamplona":{"bpm":140,"ch":[[43,[0,4,7]],[40,[0,3,7]],[36,[0,4,7]],[38,[0,4,7]]],"chord":"skank","bass":[[0,0],[4,7],[6,12],[8,0],[12,7],[14,5]],"bassT":"triangle","kick":[0,8],"snare":[4,12],"hat":[2,6,10,14],"lead":"sawtooth","leadG":0.022,"mel":[[79,0,79,81,83,0,81,79],[76,0,0,79,76,74,0,0],[72,0,76,79,84,0,83,81],[81,0,78,0,74,0,0,0]]},"gatas":{"bpm":100,"ch":[[41,[0,4,7]],[38,[0,3,7]],[46,[0,4,7]],[48,[0,4,7]]],"chord":"xylo","bass":[[0,0],[8,0],[12,7]],"bassT":"sine","kick":[0,8],"snare":[],"rim":[4,12],"hat":[2,6,10,14],"lead":"triangle","leadG":0.06,"mel":[[77,0,81,0,84,81,77,0],[74,0,77,81,0,77,74,0],[70,0,74,77,82,0,77,0],[72,76,79,84,0,79,76,0]]},"halloween":{"bpm":96,"ch":[[38,[0,3,7]],[46,[0,4,7]],[43,[0,3,7]],[45,[0,4,7]]],"chord":"organ","bass":[[0,0],[8,0],[11,0]],"bassT":"sawtooth","kick":[0,10],"snare":[8],"hat":[4,12],"lead":"square","leadG":0.028,"mel":[[74,0,77,0,76,74,73,0],[70,0,74,77,0,74,70,0],[67,0,70,74,79,0,77,74],[73,0,76,0,81,0,0,0]]},"sf":{"bpm":96,"ch":[[45,[0,3,7]],[41,[0,4,7]],[48,[0,4,7]],[43,[0,4,7]]],"chord":"pad","bass":[[0,0],[2,0],[4,0],[6,0],[8,0],[10,0],[12,0],[14,0]],"bassT":"sawtooth","kick":[0,8],"snare":[4,12],"hat":[2,6,10,14],"lead":"triangle","leadG":0.07,"mel":[[81,0,0,79,76,0,0,0],[77,0,76,74,72,0,0,0],[76,0,79,0,84,0,83,79],[79,0,0,0,74,76,0,0]]},"playa":{"bpm":104,"ch":[[48,[0,4,7]],[45,[0,3,7]],[41,[0,4,7]],[43,[0,4,7]]],"chord":"steel","bass":[[0,0],[3,0],[8,0],[11,7]],"bassT":"sine","kick":[0,8],"snare":[],"rim":[3,6,11,14],"hat":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"lead":"sine","leadG":0.07,"mel":[[79,0,76,79,81,79,76,0],[76,0,72,76,77,76,72,0],[77,0,81,0,79,77,76,74],[74,0,76,79,0,0,0,0]]},"explora":{"bpm":120,"ch":[[38,[0,4,7]],[45,[0,4,7]],[47,[0,3,7]],[43,[0,4,7]]],"chord":"arp","bass":[[0,0],[4,0],[8,0],[12,0],[14,7]],"bassT":"sawtooth","kick":[0,4,8,12],"snare":[4,12],"hat":[2,6,10,14],"lead":"square","leadG":0.032,"mel":[[74,0,78,81,86,0,85,81],[85,0,81,0,76,78,81,0],[83,0,81,78,74,0,78,0],[79,81,83,0,86,0,0,0]]}},ARP=[0,1,2,1,0,1,2,3,0,1,2,1,0,2,1,3];let th=TH.main,want="main",cur="main",S16=60/112/4,lpb;
+ const bus=()=>{if(!lpb){lpb=ac.createBiquadFilter();lpb.type="lowpass";lpb.frequency.value=1500;lpb.Q.value=.7;lpb.connect(mus)}return lpb};
+ const play1=(t,s)=>{const [r,iv]=th.ch[bar%th.ch.length],tn=[...iv.map(i=>r+12+i),r+24],g=duck,full=lvl>1,S=S16;
+   switch(th.chord){
+    case"arp":tone(t,f(tn[ARP[s]]+12),S*.9,"triangle",.07*g,mus);break;
+    case"power":if(s%2===0)[0,7,12].forEach(i=>tone(t,f(r+12+i),S*1.7,"sawtooth",.03*g,bus()));break;
+    case"skank":if(s%4===2)iv.forEach(i=>tone(t,f(r+24+i),S*.7,"square",.022*g,mus));break;
+    case"xylo":tone(t,f(tn[ARP[s]]+24),S*.8,"triangle",.06*g,mus);if(s%4===0)tone(t,f(tn[ARP[s]]+36),S*.5,"sine",.025*g,mus);break;
+    case"organ":if(s===0||s===8)iv.forEach(i=>tone(t,f(r+24+i),S*7.6,"square",.012*g,mus,{a:.06}));if(s%2===0)tone(t,f(tn[ARP[s]]+12),S*.9,"triangle",.045*g,mus);break;
+    case"pad":if(s===0)iv.forEach(i=>tone(t,f(r+24+i),S*16,"sine",.045*g,mus,{a:.35}));tone(t,f(tn[ARP[s]]+12),S*.8,"triangle",.04*g,mus);break;
+    case"steel":if(s%2===0){const n=tn[ARP[s]]+24;tone(t,f(n),.32,"sine",.07*g,mus);tone(t,f(n+12),.16,"sine",.025*g,mus)}break}
+   for(const [st,o] of th.bass)if(st===s)tone(t,f(r-12+o),S*1.8,th.bassT,(th.bassT==="sine"?.14:.06)*g,mus,{a:.01});
+   if(!full)return;
+   if(th.kick.includes(s))tone(t,150,.18,"sine",.5*g,mus,{to:45});
+   if(th.snare.includes(s))noise(t,.14,.12*g,1800,"highpass",mus);
+   if((th.rim||[]).includes(s))noise(t,.03,.09*g,3500,"bandpass",mus,{q:4});
+   if(th.hat.includes(s))noise(t,.03,(th.hat.length>8?.02:.035)*g,7000,"highpass",mus);
+   if(s%2===0){const m=th.mel[bar%th.mel.length][s/2];if(m)tone(t,f(m),S*1.8,th.lead,th.leadG*g,mus,{a:.01,echo:true})}};
+ const sched=()=>{while(nextT<ac.currentTime+.15){if(step===0&&want!==cur&&TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4;bar=0}
+   play1(nextT,step);nextT+=S16;if(++step===16){step=0;bar++}}};
  const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(!timer){nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
+ const theme=n=>{want=n};
  const setDuck=v=>{duck=v};
  const fx={
   tap(){const t=ac.currentTime;tone(t,660,.08,"square",.12);tone(t+.06,990,.12,"square",.1)},
@@ -634,9 +646,11 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
   boom(){const t=ac.currentTime;tone(t,500+Math.random()*400,.35,"sine",.05,sfx,{to:1800});noise(t+.32,1.1,.32,700,"lowpass",sfx,{to:90});noise(t+.36,.6,.06,5000,"highpass")}};
  const play=n=>{if(on&&init())fx[n]&&fx[n]()};
  const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
- return {init,music,play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
+ return {init,music,theme,now:()=>cur,play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
+{let tq=0;const pick=()=>{tq=0;const el=document.elementFromPoint(innerWidth/2,innerHeight/2);if(!el||el.closest(".err,.cakeFull,.lb,.shade,.map.zoom,#snd"))return;const m=el.closest("[data-mus]");SND.theme(m?m.dataset.mus:"main")};
+ addEventListener("scroll",()=>{if(!tq)tq=setTimeout(pick,250)},{passive:true});}
 {const sb=$("snd"),paint=()=>{sb.classList.toggle("off",!SND.isOn());sb.setAttribute("aria-pressed",String(!SND.isOn()));sb.setAttribute("aria-label",SND.isOn()?"Silenciar música y sonidos":"Activar música y sonidos")};paint();
  sb.addEventListener("click",()=>{const was=SND.isOn();SND.toggle();if(!was){SND.music(document.body.classList.contains("st1")?2:1)}paint()});
  document.addEventListener("pointerdown",e=>{if(e.target.closest("#snd"))return;if(document.body.classList.contains("jugando")&&SND.isOn())SND.music(2)},{once:true})}
@@ -687,7 +701,8 @@ const left=Math.round((new Date(Y,11,18)-today)/864e5);
 $("count").innerHTML=left>0?`Nivel final en<b>${left} ${left===1?"día":"días"}</b>`:`Nivel final<b>¡Desbloqueado!</b>`;
 const pol=(k,c,extra="")=>`<figure class="pol" ${extra}><img src="img/${k}.jpg" alt="Foto: ${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
 const fan=(ph,li)=>{const m=ph.length;return ph.map((p,i)=>{const k=i-(m-1)/2;return pol(p[0],p[1],`tabindex="0" role="button" aria-label="Ampliar foto: ${p[1]}" data-l="${li}" data-i="${i}" style="--i:${i};--z:${m-i};--r0:${(i%2?3:-3)*(i+1)/2};--x:${(k*Math.min(30,100/(m-1))).toFixed(1)};--y:${Math.abs(k)*6-4};--r:${(k*Math.min(9,34/(m-1))).toFixed(1)}"`)}).join("")};
-const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}">
+const MUS=["sangil","pamplona","gatas","halloween","sf","playa","explora"];
+const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}" data-mus="${x.mus||MUS[li]||"main"}">
  <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p><div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
  <div class="scene">${x.icons.map((c,i)=>`<span class="fl" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--c:${C[c[1]]};--d:${i*1.3}">${ic(c[0])}</span>`).join("")}<div class="stack">${fan(x.ph.slice(0,6),li)}</div></div>${x.ph.length>6?`<div class="film" aria-label="Todas las fotos de este recuerdo">${x.ph.map((p,i)=>`<button data-l="${li}" data-i="${i}" aria-label="Ver foto: ${p[1]}"><img src="img/${p[0]}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
  <div class="lock">Nivel bloqueado<small>Se abre el ${x.d} de diciembre</small></div></article>`;
@@ -717,10 +732,10 @@ const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""
 $("lvls").innerHTML=levels.map((x,li)=>lvHTML(x,li,`Nivel ${li+1}, diciembre`)).join("");
 const extra={badge:"+",t:"San Andrés, la playa que nos sana",p:["Este año la vida nos regaló otra vez el mismo mapa: tú, yo y el mar de siete colores. Sol, arena, sombreros y risas, como si nunca hubiéramos estado lejos.","La playa siempre nos ha sanado, y contigo todavía más."],task:"Misión: elige tu foto favorita del viaje y ponla de fondo de pantalla un día.",
  ph:[["sa_playa","San Andrés, 2026"],["sa_palmas","bajo las palmas"],["sa_arena","arena y sol"],["y2026a","de paseo por la isla"],["sa_sombra","juntas otra vez"],["sa_barco","en el barco"],["sa_avion","rumbo a la isla"],["sa_ruta","empieza el viaje"],["sa_selfie","las dos frente al mar"],["sa_cocos","brindis con coco"],["sa_nadando","nadando en ese azul"]],icons:[["sun","s"],["wave","m"],["shell","c"],["palm","m"],["heart","c"],["wave","l"]]};
-levels.push(extra);
+extra.mus="playa";levels.push(extra);
 const extra2={badge:"★",t:"Orgullosa de ti",p:["Estoy muy orgullosa de todo lo que has vivido. De San Francisco a Hawái, Puerto Rico, Nueva York y Chicago; de México al Amazonas colombiano; de Kioto y Tokio a Alaska entre la nieve y las aguas termales; y de ahí a París, Brujas, Ámsterdam, Barcelona y Londres con su plataforma 9¾: siempre con tu cámara, siempre con tu estilo.","Admiro lo independiente que eres y la valentía con la que vas por el mundo. Y estoy segura de que todavía te quedan muchas aventuras por delante."],task:"Misión: cuéntame cuál es el próximo destino de tu lista.",
  ph:[["v_brujas","Brujas, siempre con tu cámara"],["v_kioto","Kioto, Japón"],["v_alaska2","Alaska entre la nieve"],["v_newyork","Nueva York"],["v_chicago","Chicago, en el Skydeck"],["v_mexico","pirámide de Cholula, México"],["v_amazonas","Amazonas, Colombia"],["v_paris1","París"],["v_amsterdam","Ámsterdam, en lo más alto"],["v_alaska1","aguas termales en Alaska"],["v_hp_studio","Warner Bros. Studio Tour, Londres"],["v_hp_ticket","rumbo a la plataforma 9¾"],["v_hawaii","Hawái"],["v_odaiba","Odaiba, Tokio"],["v_puertorico","el Viejo San Juan, Puerto Rico"],["v_barcelona","Barcelona"],["v_paris2","otra vez París"],["v_sanandres","San Andrés"]],icons:[["plane","l"],["camera","w"],["snow","m"],["star","s"],["wand","s"],["heart","c"]]};
-levels.push(extra2);
+extra2.mus="explora";levels.push(extra2);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("open");io.unobserve(e.target)}}),{threshold:.35});
 document.querySelectorAll(".lv:not(.locked) .stack").forEach(s=>io.observe(s));
 /* visor */
