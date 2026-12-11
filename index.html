@@ -627,7 +627,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
    if(s%2===0){const m=th.mel[bar%th.mel.length][s/2];if(m)tone(t,f(m),S*1.8,th.lead,th.leadG*g,mus,{a:.01,echo:true})}};
  const sched=()=>{while(nextT<ac.currentTime+.15){if(step===0&&want!==cur&&TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4;bar=0}
    play1(nextT,step);nextT+=S16;if(++step===16){step=0;bar++}}};
- const BGM=false;const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(BGM&&!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
+ const BGM=true;const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(BGM&&!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
  const theme=n=>{want=n};
  const setDuck=v=>{duck=v};
  const fx={
@@ -646,7 +646,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
   boom(){const t=ac.currentTime;tone(t,500+Math.random()*400,.35,"sine",.05,sfx,{to:1800});noise(t+.32,1.1,.32,700,"lowpass",sfx,{to:90});noise(t+.36,.6,.06,5000,"highpass")}};
  const play=n=>{if(on&&init())fx[n]&&fx[n]()};
  const toggle=()=>{on=!on;try{localStorage.setItem("pao-sonido2",on?"1":"0")}catch(e){}if(init())master.gain.setTargetAtTime(on?1:0,ac.currentTime,.05);return on};
- return {init,music,theme,now:()=>cur,play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
+ return {init,music,theme,now:()=>cur,dbg:()=>({audio:ac?ac.state:"sin iniciar",musica:!!timer,tema:cur,sonido:on}),play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
 {let tq=0;
