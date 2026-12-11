@@ -653,7 +653,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
    if(s%2===0){const m=th.mel[bar%th.mel.length][s/2];if(m)tone(t,f(m),S*1.8,th.lead,th.leadG*g,mus,{a:.01,echo:true})}};
  const sched=()=>{while(nextT<ac.currentTime+.15){if(step===0&&want!==cur&&TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4;bar=0}
    play1(nextT,step);nextT+=S16;if(++step===16){step=0;bar++}}};
- const BGM=true;const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(BGM&&!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
+ const BGM=false;const music=l=>{if(!init())return;lvl=Math.max(lvl,l);if(BGM&&!timer){if(TH[want]){cur=want;th=TH[cur];S16=60/th.bpm/4}nextT=ac.currentTime+.08;step=0;bar=0;timer=setInterval(sched,30)}};
  const theme=n=>{want=n};
  const setDuck=v=>{duck=v};
  const fx={
@@ -684,6 +684,9 @@ const dock=document.getElementById("dock");let dockId="";
 window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidden)return;dockId=g[0];
  dock.innerHTML=`<div class="dk-t"><b>${g[1]}</b><span>${g[2]}</span></div><button type="button" class="dk-x" aria-label="Cerrar la canción">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&playsinline=1" title="${g[1]}, de ${g[2]}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
  dock.hidden=false;SND.setDuck(0);document.querySelectorAll(".cas").forEach(c=>c.classList.toggle("on",c.closest(".lv")?.dataset.mus===k))};
+let firstSong=false;
+const newestKey=()=>{const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"sangil"};
+document.addEventListener("click",e=>{if(firstSong||e.target.closest(".dk-x,#snd,.cas,.pol,.film button"))return;firstSong=true;if(SND.isOn())playSong(newestKey())},true);
 const closeDock=()=>{dock.hidden=true;dock.innerHTML="";dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
 document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();return}
  const c=e.target.closest(".cas");if(c){const lv=c.closest(".lv");if(lv)playSong(lv.dataset.mus);return}
