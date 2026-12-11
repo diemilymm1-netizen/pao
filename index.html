@@ -406,6 +406,13 @@ body.fw #fx{z-index:95}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .vid{max-width:920px;margin:0 auto;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:32px;align-items:center;text-align:left}
 .rocola{margin:14px 0 6px}
+.cas.on{border-color:var(--mint);box-shadow:0 0 24px #83e2ca44}.cas.on i{background:var(--sun)}
+.dock{position:fixed;left:16px;bottom:16px;z-index:99;width:min(356px,calc(100vw - 92px));border-radius:16px;overflow:hidden;background:#0b0a10;border:1.5px solid var(--mint);box-shadow:0 18px 40px #000c,0 0 30px #83e2ca33;animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+.dock[hidden]{display:none}
+.dock iframe{display:block;width:100%;height:200px;border:0}
+.dk-t{padding:8px 44px 8px 14px;font:500 13px Fredoka,sans-serif;color:var(--soft);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t b{color:var(--ink);font-size:15px;margin-right:6px}
+.dk-x{position:absolute;top:5px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#ffffff14;color:var(--ink);cursor:pointer;font-size:14px}
+.dk-x:focus-visible{outline:3px solid var(--sun)}
 .cas{display:flex;align-items:center;gap:14px;width:100%;max-width:420px;padding:10px 16px 10px 12px;border-radius:16px;border:1.5px solid var(--line);background:#0b0a10;color:var(--mint);cursor:pointer;text-align:left;transition:border-color .2s,transform .2s}
 .cas:hover,.cas:focus-visible{border-color:var(--mint);transform:translateY(-2px);outline:none}
 .cas svg{width:56px;flex:none}.cas svg circle{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
@@ -449,6 +456,7 @@ body.fw #fx{z-index:95}
  <div class="cakeFull" id="cakeFull" hidden role="dialog" aria-modal="true" aria-labelledby="cfT"><div id="cfCake"></div><h2 id="cfT">Pide un deseo, Pao</h2><p id="cfP">Cierra los ojos, piensa en tu deseo y sopla.</p><button id="bigBlow" type="button">Soplar la vela</button><button id="bigX" type="button" hidden>Seguir con la fiesta</button></div>
 </section>
 <canvas id="fx" aria-hidden="true"></canvas>
+<aside class="dock" id="dock" hidden aria-label="Canción sonando"></aside>
 <button class="snd" id="snd" type="button" aria-label="Silenciar música y sonidos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 
 <div id="big" hidden>
@@ -672,11 +680,14 @@ window.autoSong=(force)=>{const big=document.getElementById("big");if(big&&!big.
  const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();let done=false;try{done=localStorage.getItem("pao-cancion")===k}catch(e){}
  if(done&&!force)return false;const c=lv.querySelector(".cas");if(!c)return false;try{localStorage.setItem("pao-cancion",k)}catch(e){}
  c.click();setTimeout(()=>lv.scrollIntoView({behavior:"smooth",block:"center"}),120);return true};
-document.addEventListener("click",e=>{const c=e.target.closest(".cas"),x=e.target.closest(".rocola .x");
- const closeAll=()=>document.querySelectorAll(".rocola").forEach(r=>{if(r.dataset.html){r.innerHTML=r.dataset.html;delete r.dataset.html}});
- if(c){const r=c.closest(".rocola");closeAll();r.dataset.html=r.innerHTML;
-  r.innerHTML=`<div class="yt"><button type="button" class="x">Cerrar ✕</button><iframe src="https://www.youtube-nocookie.com/embed/${r.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="${c.getAttribute("aria-label")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;SND.setDuck(0)}
- if(x){closeAll();SND.setDuck(1)}});
+const dock=document.getElementById("dock");let dockId="";
+window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidden)return;dockId=g[0];
+ dock.innerHTML=`<div class="dk-t"><b>${g[1]}</b><span>${g[2]}</span></div><button type="button" class="dk-x" aria-label="Cerrar la canción">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&playsinline=1" title="${g[1]}, de ${g[2]}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+ dock.hidden=false;SND.setDuck(0);document.querySelectorAll(".cas").forEach(c=>c.classList.toggle("on",c.closest(".lv")?.dataset.mus===k))};
+const closeDock=()=>{dock.hidden=true;dock.innerHTML="";dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
+document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();return}
+ const c=e.target.closest(".cas");if(c){const lv=c.closest(".lv");if(lv)playSong(lv.dataset.mus);return}
+ const ph=e.target.closest(".pol[data-l],.film button[data-l]");if(ph){const lv=ph.closest(".lv");if(lv&&!lv.classList.contains("locked"))playSong(lv.dataset.mus)}});
 {let tq=0;
  const base=()=>{const big=document.getElementById("big");if(big&&!big.hidden)return"main";const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"main"};
  const pick=()=>{tq=0;const el=document.elementFromPoint(innerWidth/2,innerHeight/2);if(el&&el.closest(".err,.cakeFull,.lb,.shade,.map.zoom,#snd"))return;const m=el&&el.closest("[data-mus]");SND.theme(m&&!m.classList.contains("locked")?m.dataset.mus:base())};
