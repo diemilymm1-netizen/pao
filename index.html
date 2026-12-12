@@ -489,7 +489,7 @@ body.fw #fx{z-index:95}
   <video src="pao-20-anos.mp4" poster="img/poster.jpg" controls playsinline preload="none"></video>
   <div class="vtx">
    <h3>Tu video de los 20 años</h3>
-   <p>Todos los recuerdos de estos días en un solo video vertical, listo para tus historias o reels. Tiene una melodía original y el "Happy Birthday" sobre tu pastel; si prefieres otra canción, se la cambias en la app.</p>
+   <p>Todos los recuerdos de estos días en un solo video vertical, listo para tus historias o reels. Mientras lo ves aquí suena «Memorias», de Citoyens, desde Spotify. El archivo que guardas lleva música original; al subirlo a Instagram puedes ponerle «Memorias» desde la app.</p>
    <button id="save" hidden>Guardar el video</button>
    <div class="ui" id="saveMsg" role="status"></div>
   </div>
@@ -590,9 +590,10 @@ body.fw #fx{z-index:95}
   <p>Pao: hace veinte años, cuando todavía estábamos en el colegio, tú en el Luis Camacho y yo en el San Carlos, la escena del rock de San Gil nos juntó. Era la época del neo punk, de Don Tetto, PXNDX y Kudai a todo volumen. Al graduarte estudiaste medios audiovisuales, y yo todavía no sabía qué iba a ser de mi vida. Hasta nos dio la locura de irnos a Bogotá en los buses de la UIS, a acampar en la Nacional para un foro de la paz. En agosto de 2014 llegamos a Pamplona; el frío nos peló la cara y terminamos con rodajas de pepino, muertas de la risa.</p>
   <p>Ahí nos volvimos más alternativas, con Bomba Estéreo, Extremoduro, Ska-P y Molotov sonando en la casa, y te vi convertirte en diseñadora industrial, y sentí un orgullo enorme. Siempre admiré que, por mucho que te gustara parchar, nunca le fallaste a la universidad. Nos pasaron amores y desamores, y una larga etapa de mechudos, y nunca nos juzgamos: siempre estuvimos la una para la otra, y nunca dejamos pasar un cumpleaños sin celebrarlo.</p>
   <p>Por la casa pasaron la Cansona, Queen y Lulú, nuestra viajera, que disfrutaba los viajes entre San Gil y Pamplona más que nosotras. Hoy tú haces fotos de bodas en San Francisco, vestida de negro y con más estilo que nunca, y yo enseño español en San Gil. Seguimos amando a Samantha, a los Vengadores y a Loki con su cabello largo, y ahora hasta hablamos de Pokémon gracias a Pokopia y a Suke.</p>
-  <p>Y este año, en San Andrés, volví a confirmar que la playa siempre nos ha sanado. Estoy muy orgullosa de todo lo que has vivido y de lo independiente que eres; sé que te quedan muchas aventuras por delante. Soy muy feliz de que, a pesar de la distancia, nuestra amistad siga fuerte.</p>
+  <p>Y este año, en San Andrés, volví a confirmar que la playa siempre nos ha sanado. Estoy muy orgullosa de todo lo que has vivido y de lo independiente que eres; sé que te quedan muchas aventuras por delante. Soy muy feliz de que, a pesar de la distancia, nuestra amistad siga fuerte: después de tantas personas que han pasado por nuestras vidas, nos seguimos eligiendo, y eso es maravilloso.</p>
   <p class="big">Eres mi BFF forever. <span>ILY.</span></p>
   <p>Feliz cumpleaños, amiga. Gracias por veinte años de partida. Que vengan muchos niveles más.</p>
+  <p>Te quiero y siempre te querré.</p>
   <p class="sig">Tu amiga de siempre,<br>Dianita</p>
  </div>
 </section>
@@ -735,6 +736,7 @@ const SND=(()=>{let ac,master,mus,sfx,dly,nb,on=true,lvl=0,timer=0,step=0,bar=0,
  return {init,music,theme,now:()=>cur,dbg:()=>({audio:ac?ac.state:"sin iniciar",musica:!!timer,tema:cur,sonido:on}),play,toggle,setDuck,isOn:()=>on,bday:()=>on&&init()?fx.bday():0}})();window.SND=SND;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,msvg=document.querySelector(".map svg");
 $("tap").innerHTML="<span>Toca la ruta</span>";
+{const v=document.querySelector("#vid video");if(v){v.addEventListener("play",()=>{v.muted=true;window.playSong&&playSong("sangil")});v.addEventListener("pause",()=>window.spPause&&spPause());v.addEventListener("ended",()=>window.spPause&&spPause())}}
 window.autoSong=(force)=>{const big=document.getElementById("big");if(big&&!big.hidden)return false;
  const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")],lv=op[op.length-1];if(!lv)return false;
  const d=new Date(),k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();let done=false;try{done=localStorage.getItem("pao-cancion")===k}catch(e){}
@@ -753,6 +755,7 @@ window.playSong=(k)=>{const g=SONGS[k];if(!g)return;if(dockId===g[0]&&!dock.hidd
 let firstSong=false;
 const newestKey=()=>{const op=[...document.querySelectorAll("#lvls .lv:not(.locked)")];return op.length?op[op.length-1].dataset.mus:"sangil"};
 
+window.spPause=()=>{if(ctrl&&ctrl.pause)ctrl.pause()};
 const closeDock=()=>{if(ctrl&&ctrl.pause)ctrl.pause();dock.hidden=true;dockId="";SND.setDuck(1);document.querySelectorAll(".cas.on").forEach(c=>c.classList.remove("on"))};
 document.addEventListener("click",e=>{if(e.target.closest(".dk-x")){closeDock();return}
  const c=e.target.closest(".cas");if(c){const lv=c.closest(".lv");if(lv)playSong(lv.dataset.mus);return}
