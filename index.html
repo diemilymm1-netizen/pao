@@ -452,22 +452,18 @@ body.fw #fx{z-index:95}
 <button class="snd" id="snd" type="button" aria-label="Silenciar música y sonidos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 
 <div id="big" hidden>
-<section class="band" style="background:linear-gradient(180deg,#000,#04121a 40%,#000)">
- <div class="wrap">
-  <h2>Nivel extra: San Andrés, 2026</h2>
-  <p class="lead">Este año volvimos a viajar juntas. La playa siempre nos ha sanado.</p>
-  <div class="lvls" id="xtra"></div>
-  <div class="savid">
-   <figure><video src="vids/sa_video1.mp4" poster="img/sa_video1_poster.jpg" controls playsinline preload="none"></video><figcaption>El clavado</figcaption></figure>
-   <figure><video src="vids/sa_video2.mp4" poster="img/sa_video2_poster.jpg" controls playsinline preload="none"></video><figcaption>Atardecer en la playa</figcaption></figure>
-  </div>
- </div>
-</section>
 <section class="band" style="background:linear-gradient(180deg,#000,#120b22 45%,#000)">
  <div class="wrap">
   <h2>Nivel extra: la exploradora</h2>
   <p class="lead">Un nivel solo tuyo, Pao, porque el mundo se te quedó pequeño.</p>
   <div class="lvls" id="xtra2"></div>
+ </div>
+</section>
+<section class="band" style="background:linear-gradient(180deg,#000,#1a1206 40%,#000)">
+ <div class="wrap">
+  <h2>Nivel extra: compañeras felinas</h2>
+  <p class="lead">Las que también jugaron esta partida con nosotras.</p>
+  <div class="lvls" id="xtra"></div>
  </div>
 </section>
 <section class="band vidband">
@@ -625,6 +621,13 @@ footer{text-align:center;color:var(--soft);font:500 15px Fredoka,sans-serif;padd
 @media(max-width:560px){.dock{width:260px;transform:scale(.74)}}
 .dock .dk-x{width:26px;height:26px;font-size:12px;top:-10px;right:-10px}
 
+
+/* texto y fotos lado a lado en todos los niveles */
+@media(min-width:861px){
+ .lv>.txt{grid-column:1;grid-row:1;order:0}.lv>.scene{grid-column:2;grid-row:1}
+ .lv:nth-child(even)>.txt{grid-column:2}.lv:nth-child(even)>.scene{grid-column:1}
+ .lv>.film{grid-row:2}.lv>.savid{grid-column:1/-1;grid-row:3;margin-top:8px}}
+.lv>.savid{grid-column:1/-1}
 </style>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
  <button id="lbX" class="lbx" aria-label="Cerrar">✕</button>
@@ -766,11 +769,11 @@ const levels=[
   ph:[["inicio2","las rockeras"],["c_camara","amando las cámaras desde siempre"],["c_uxnxs","con nuestro parche, UxNxS"],["inicio1","antes de Pamplona"],["inicio3","flequillo y actitud"],["c_bob","adolescentes"],["a_webcam","fotos de computador"],["a_espejo","efecto espejo"],["a_velas","velas y caras raras"],["a_casa","en mi casa"],["a_comida","a comer en mi casa"],["a_sofa","el sofá rojo"],["a_sepia","filtro sepia"],["inicio5","de colegio todavía"],["c_espejo","frente al espejo"],["u_payaso","en tus días de medios audiovisuales"],["inicio6","con los amigos"],["c_2014a","enero de 2014, best friends"],["c_2014b","mayo de 2014, en el pasto"],["b_nacional","la locura de Bogotá"],["b_bus","en los buses de la UIS"],["b_terraza","de paseo en Bogotá"],["c_collage_sangil","collage de las dos en San Gil, adolescentes"],["gala","la gala de medios audiovisuales, San Gil"]],icons:[["guitar","c"],["note","l"],["video","m"],["heart","c"],["note","s"]]},
  {d:14,t:"Pamplona, agosto de 2014",p:["Llegamos a Pamplona y el frío nos peló la carita; terminamos con rodajas de pepino, muertas de la risa. Así empezó la casa compartida.","Tú en diseño industrial, yo buscando mi camino. Nunca dejamos pasar un cumpleaños sin celebrarnos.","En la U nos volvimos más alternativas, y la casa sonaba distinto. Y los paseos a Barichara: fuimos tantas veces que ya perdimos la cuenta."],tags:["Bomba Estéreo","Extremoduro","Ska-P","Molotov"],task:"Misión: escríbeme un recuerdo de esa casa que nadie más conozca.",
   ph:[["pepino","recién llegadas, 2014"],["u_pamplona","Pao en Pamplona, cuando vivíamos allá"],["cumple","siempre nos celebramos"],["y2017c","tu cumpleaños, 18 de diciembre de 2017"],["u_cumple18","tu cumpleaños, 18 de diciembre de 2018"],["y2018c","cumpleaños 2018, entre pelotas"],["u_unicornio","celebrando cumpleaños, 2017"],["y2018a","otro cumpleaños, 2018"],["u_bosque","abrazo en el bosque, 2018"],["y2017a","paseo a Barichara, 2017"],["u_barichara","Pao en Barichara"],["u_barichara2","juntas en Barichara"],["inicio4","frente al espejo"],["y2017b","octubre de 2017"],["y2018b","noviembre de 2018"],["u_espejo","Pao y su cámara, época universitaria"],["u_escritorio","estudiando diseño industrial"],["u_cohete","Pao despegando"],["u_hongos","en el bosque, entre hongos"],["u_silueta","Pao al cuadrado"],["c_collage_pamplona","collage de las dos en Pamplona"]],icons:[["snow","m"],["cuke","m"],["balloon","c"],["ruler","l"],["cap","s"]]},
- {d:15,t:"Compañeras felinas",p:["La Cansona, Queen y Lulú. Una se perdió, otra se adueñó de la casa y del corazón de tu mamá en San Gil, y Lulú se pegaba con nosotras los viajes de ida y vuelta entre San Gil y Pamplona, disfrutándolos más que nosotras."],task:"Misión: cuéntame tu recuerdo favorito de Lulú viajando.",
-  ph:[["lulu2","Lulú"],["g_cansona1","la Cansona, en Pamplona"],["g_queen","Queen, chiquitica"],["lulu_pao","Pao con Lulú en Pamplona"],["g_queen2","Queen"],["lulu_ventana","Lulú en la ventana, San Gil"],["lulu1","de viaje, junio 2018"],["g_cansona2","la Cansona"],["y2026c","con gata a bordo"]],icons:[["paw","c"],["cat","w"],["bus","m"],["heart","c"],["paw","l"]]},
- {d:16,t:"Maratón, superhéroes y Halloween",p:["Sex and the City con Samantha como reina para siempre, Harry Potter de principio a fin y la temporada de las brujas de Coven.","Y los héroes: Capitán América, Iron Man y Spider-Man; Batman, estampado en tu buso gris de la U; y Loki con su pelo largo, que sigue siendo la excepción aunque ya superamos la fase de los mechudos.","Y cada Halloween, un disfraz en dupla: tú de Merlina y yo de espantapájaros; tú de Mike Wazowski y yo de efecto Doppler; tú de Loki y yo de Bruja Escarlata."],task:"Misión: hoy mira un capítulo o una película de esa lista y piensa en mí.",
+ {d:15,t:"Maratón, superhéroes y Halloween",p:["Sex and the City con Samantha como reina para siempre, Harry Potter de principio a fin y la temporada de las brujas de Coven.","Y los héroes: Capitán América, Iron Man y Spider-Man; Batman, estampado en tu buso gris de la U; y Loki con su pelo largo, que sigue siendo la excepción aunque ya superamos la fase de los mechudos.","Y cada Halloween, un disfraz en dupla: tú de Merlina y yo de espantapájaros; tú de Mike Wazowski y yo de efecto Doppler; tú de Loki y yo de Bruja Escarlata."],task:"Misión: hoy mira un capítulo o una película de esa lista y piensa en mí.",
   ph:[["hall1","Loki y la Bruja Escarlata"],["u_halloween","Merlina y el espantapájaros"],["h_mike","Mike Wazowski y el efecto Doppler"],["y2024b","Halloween de 2024"],["h_noche","la misma noche de Halloween"],["hall2","con todo el equipo"]],icons:[["glass","c"],["wand","s"],["hat","l"],["mask","m"],["bolt","s"],["pop","w"]]},
- {d:17,t:"San Francisco y cada regreso",p:["Te fuiste a hacer tu vida en San Francisco: la diseñadora se volvió fotógrafa de bodas, toda de negro y con una elegancia que no se aprende. Ahí está Suke, tu esposo, tu compañero de playa en Hawái y de cine y videojuegos; entre él y Pokopia, hasta terminaste sabiendo de Pokémon.","Y cada vez que vuelves a Colombia, nos encontramos como si no hubiera pasado el tiempo: un desayunito de bienvenida, un sábado loco, un café rosado, unas luces de diciembre, un postre compartido. Mañana es tu día."],task:"Pista: mañana abre esta página con una vela a la mano.",ph:[["s_golden","San Francisco y el Golden Gate"],["s_teagarden","Japanese Tea Garden, San Francisco"],["s_boda","el día de tu boda con Suke"],["s_negro","tú y Suke, de negro"],["s_hawaii","con Suke en Hawái"],["k_desayuno1","de vuelta en Colombia: desayunito de bienvenida"],["k_sabado1","sábado loco en Colombia"],["y2026b","café rosado en Colombia"],["k_desayuno2","bienvenida, por la mejor"],["k_sabado2","caras de sábado"],["r_postre","postre compartido en Colombia"],["y2024c","luces de noviembre en Colombia, 2024"],["r_arbol","octubre de 2026 en Colombia"],["y2024a","con un Psyduck en San Gil, 2024"],["r_balcon","enero de 2024 en Colombia"],["k_desayuno_plato","el desayunito"],["y2025","la fotógrafa"],["ig2","toda de negro"],["y2022","2022"],["y2023","mayo de 2023"]],icons:[["camera","w"],["rings","s"],["pad","l"],["dress","w"],["film","m"]]}
+ {d:16,t:"San Francisco y cada regreso",p:["Te fuiste a hacer tu vida en San Francisco: la diseñadora se volvió fotógrafa de bodas, toda de negro y con una elegancia que no se aprende. Ahí está Suke, tu esposo, tu compañero de playa en Hawái y de cine y videojuegos; entre él y Pokopia, hasta terminaste sabiendo de Pokémon.","Y cada vez que vuelves a Colombia, nos encontramos como si no hubiera pasado el tiempo: un desayunito de bienvenida, un sábado loco, un café rosado, unas luces de diciembre, un postre compartido. Mañana es tu día."],task:"Misión: mándame una foto de tu rincón favorito de San Francisco.",ph:[["s_golden","San Francisco y el Golden Gate"],["s_teagarden","Japanese Tea Garden, San Francisco"],["s_boda","el día de tu boda con Suke"],["s_negro","tú y Suke, de negro"],["s_hawaii","con Suke en Hawái"],["k_desayuno1","de vuelta en Colombia: desayunito de bienvenida"],["k_sabado1","sábado loco en Colombia"],["y2026b","café rosado en Colombia"],["k_desayuno2","bienvenida, por la mejor"],["k_sabado2","caras de sábado"],["r_postre","postre compartido en Colombia"],["y2024c","luces de noviembre en Colombia, 2024"],["r_arbol","octubre de 2026 en Colombia"],["y2024a","con un Psyduck en San Gil, 2024"],["r_balcon","enero de 2024 en Colombia"],["k_desayuno_plato","el desayunito"],["y2025","la fotógrafa"],["ig2","toda de negro"],["y2022","2022"],["y2023","mayo de 2023"]],icons:[["camera","w"],["rings","s"],["pad","l"],["dress","w"],["film","m"]]},
+{d:17,t:"San Andrés, la playa que nos sana",p:["Este año la vida nos regaló otra vez el mismo mapa: tú, yo y el mar de siete colores. Sol, arena, sombreros y risas, como si nunca hubiéramos estado lejos.","La playa siempre nos ha sanado, y contigo todavía más."],task:"Misión: elige tu foto favorita del viaje y ponla de fondo de pantalla. Pista: mañana abre esta página con una vela a la mano.",
+ ph:[["sa_playa","San Andrés, 2026"],["sa_palmas","bajo las palmas"],["sa_arena","arena y sol"],["y2026a","de paseo por la isla"],["sa_sombra","juntas otra vez"],["sa_barco","en el barco"],["sa_avion","rumbo a la isla"],["sa_ruta","empieza el viaje"],["sa_selfie","las dos frente al mar"],["sa_cocos","brindis con coco"],["sa_nadando","nadando en ese azul"]],icons:[["sun","s"],["wave","m"],["shell","c"],["palm","m"],["heart","c"],["wave","l"]],vids:1}
 ];
 const Y=2026,preview=location.hash==="#vista-previa";
 const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -779,12 +782,16 @@ const left=Math.round((new Date(Y,11,18)-today)/864e5);
 $("count").innerHTML=left>0?`Nivel final en<b>${left} ${left===1?"día":"días"}</b>`:`Nivel final<b>¡Desbloqueado!</b>`;
 const pol=(k,c,extra="")=>`<figure class="pol" ${extra}><img src="img/${k}.jpg" alt="Foto: ${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`;
 const fan=(ph,li)=>{const m=ph.length;return ph.map((p,i)=>{const k=i-(m-1)/2;return pol(p[0],p[1],`tabindex="0" role="button" aria-label="Ampliar foto: ${p[1]}" data-l="${li}" data-i="${i}" style="--i:${i};--z:${m-i};--r0:${(i%2?3:-3)*(i+1)/2};--x:${(k*Math.min(30,100/(m-1))).toFixed(1)};--y:${Math.abs(k)*6-4};--r:${(k*Math.min(9,34/(m-1))).toFixed(1)}"`)}).join("")};
-const MUS=["sangil","pamplona","gatas","halloween","sf","playa","explora"];
+const MUS=["sangil","pamplona","halloween","sf","playa"];
 const SONGS={sangil:["3e2W5jHkrLTzTOaL8Eqx52","No digas lo siento","Don Tetto"],pamplona:["4MvZ76WfNDmkVeQKmqzkah","Fuego","Bomba Estéreo"],gatas:["1Cafs1zrIyOzF8XPmkSI4p","Sin despertar","Kudai"],halloween:["0UnHWoSWcpN6LrdrNwKWAk","Narcisista por excelencia","PXNDX"],sf:["5YyetAy34sgROhslaW3BZc","Frijolero","Molotov"],playa:["4Egb5xP6cniUx0kgZd5zLB","Soy yo","Bomba Estéreo"],explora:["5HSpMRUC4m3L3q48to2Kmu","So payaso","Extremoduro"]};
 const songHTML=k=>{const g=SONGS[k];return g?`<div class="rocola" data-yt="${g[0]}"><button type="button" class="cas" aria-label="Poner ${g[1]} de ${g[2]}"><svg viewBox="0 0 64 40" aria-hidden="true"><rect x="2" y="2" width="60" height="36" rx="6" fill="#0b0a10" stroke="currentColor" stroke-width="2.5"/><rect x="12" y="9" width="40" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="16" r="4" fill="currentColor"/><circle cx="43" cy="16" r="4" fill="currentColor"/><path d="M16 38l4-8h24l4 8" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${g[1]}</b>${g[2]}</span><i>▶</i></button></div>`:""};
 const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""}" data-mus="${x.mus||MUS[li]||"main"}">
  <div class="txt"><div class="ui no"><b>${x.badge||x.d}</b>${label}</div><h3>${x.t}</h3>${x.p.map(s=>`<p>${s}</p>`).join("")}${x.tags?`<div class="tags" aria-label="Lo que escuchábamos">${ic("note")}${x.tags.map(t=>`<span>${t}</span>`).join("")}</div>`:""}<p class="task">${x.task}</p><div class="hint">${x.ph.length} fotos en este recuerdo; toca cualquiera para verla de cerca</div></div>
  <div class="scene">${x.icons.map((c,i)=>`<span class="fl" style="left:${spots[i][0]}%;top:${spots[i][1]}%;--c:${C[c[1]]};--d:${i*1.3}">${ic(c[0])}</span>`).join("")}<div class="stack">${fan(x.ph.slice(0,6),li)}</div></div>${x.ph.length>6?`<div class="film" aria-label="Todas las fotos de este recuerdo">${x.ph.map((p,i)=>`<button data-l="${li}" data-i="${i}" aria-label="Ver foto: ${p[1]}"><img src="img/${p[0]}.jpg" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+ ${x.vids?`<div class="savid">
+   <figure><video src="vids/sa_video1.mp4" poster="img/sa_video1_poster.jpg" controls playsinline preload="none"></video><figcaption>El clavado</figcaption></figure>
+   <figure><video src="vids/sa_video2.mp4" poster="img/sa_video2_poster.jpg" controls playsinline preload="none"></video><figcaption>Atardecer en la playa</figcaption></figure>
+  </div>`:""}
  <div class="lock">Nivel bloqueado<small>Se abre el ${x.d} de diciembre</small></div></article>`;
 (()=>{const b=document.body,p1=document.querySelector(".p1"),p2=document.querySelector(".p2"),err=$("err");
  let ok=preview;try{ok=ok||localStorage.getItem("pao-jugadora")==="1"}catch(e){}
@@ -810,9 +817,9 @@ const lvHTML=(x,li,label)=>`<article class="lv box${x.d&&!open(x.d)?" locked":""
  $("errok").addEventListener("click",close);err.addEventListener("click",e=>{if(e.target===err)close()});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!err.hidden)close()});
 })();
 $("lvls").innerHTML=levels.map((x,li)=>lvHTML(x,li,`Nivel ${li+1}, diciembre`)).join("");
-const extra={badge:"+",t:"San Andrés, la playa que nos sana",p:["Este año la vida nos regaló otra vez el mismo mapa: tú, yo y el mar de siete colores. Sol, arena, sombreros y risas, como si nunca hubiéramos estado lejos.","La playa siempre nos ha sanado, y contigo todavía más."],task:"Misión: elige tu foto favorita del viaje y ponla de fondo de pantalla un día.",
- ph:[["sa_playa","San Andrés, 2026"],["sa_palmas","bajo las palmas"],["sa_arena","arena y sol"],["y2026a","de paseo por la isla"],["sa_sombra","juntas otra vez"],["sa_barco","en el barco"],["sa_avion","rumbo a la isla"],["sa_ruta","empieza el viaje"],["sa_selfie","las dos frente al mar"],["sa_cocos","brindis con coco"],["sa_nadando","nadando en ese azul"]],icons:[["sun","s"],["wave","m"],["shell","c"],["palm","m"],["heart","c"],["wave","l"]]};
-extra.mus="playa";levels.push(extra);
+const extra={badge:"♥",t:"Compañeras felinas",p:["La Cansona, Queen y Lulú. Una se perdió, otra se adueñó de la casa y del corazón de tu mamá en San Gil, y Lulú se pegaba con nosotras los viajes de ida y vuelta entre San Gil y Pamplona, disfrutándolos más que nosotras."],task:"Misión: cuéntame tu recuerdo favorito de Lulú viajando.",
+  ph:[["lulu2","Lulú"],["g_cansona1","la Cansona, en Pamplona"],["g_queen","Queen, chiquitica"],["lulu_pao","Pao con Lulú en Pamplona"],["g_queen2","Queen"],["lulu_ventana","Lulú en la ventana, San Gil"],["lulu1","de viaje, junio 2018"],["g_cansona2","la Cansona"],["y2026c","con gata a bordo"]],icons:[["paw","c"],["cat","w"],["bus","m"],["heart","c"],["paw","l"]]};
+extra.mus="gatas";levels.push(extra);
 const extra2={badge:"★",t:"Orgullosa de ti",p:["Estoy muy orgullosa de todo lo que has vivido. De San Francisco a Hawái, Puerto Rico, Nueva York y Chicago; de México al Amazonas colombiano; de Kioto y Tokio a Alaska entre la nieve y las aguas termales; y de ahí a París, Brujas, Ámsterdam, Barcelona y Londres con su plataforma 9¾: siempre con tu cámara, siempre con tu estilo.","Admiro lo independiente que eres y la valentía con la que vas por el mundo. Y estoy segura de que todavía te quedan muchas aventuras por delante."],task:"Misión: cuéntame cuál es el próximo destino de tu lista.",
  ph:[["v_brujas","Brujas, siempre con tu cámara"],["v_kioto","Kioto, Japón"],["v_alaska2","Alaska entre la nieve"],["v_newyork","Nueva York"],["v_chicago","Chicago, en el Skydeck"],["v_mexico","pirámide de Cholula, México"],["v_amazonas","Amazonas, Colombia"],["v_paris1","París"],["v_amsterdam","Ámsterdam, en lo más alto"],["v_alaska1","aguas termales en Alaska"],["v_hp_studio","Warner Bros. Studio Tour, Londres"],["v_hp_ticket","rumbo a la plataforma 9¾"],["v_hawaii","Hawái"],["v_odaiba","Odaiba, Tokio"],["v_puertorico","el Viejo San Juan, Puerto Rico"],["v_barcelona","Barcelona"],["v_paris2","otra vez París"],["v_sanandres","San Andrés"]],icons:[["plane","l"],["camera","w"],["snow","m"],["star","s"],["wand","s"],["heart","c"]]};
 extra2.mus="explora";levels.push(extra2);
@@ -855,9 +862,9 @@ if(open(18)){
  const closeCf=()=>{SND.setDuck(1);cf.hidden=true;document.body.style.overflow="";document.body.classList.remove("fw");b.textContent="¿Otro deseo? Enciende la vela";$("bP").textContent="Que se cumpla todo lo que pediste. Te quiero, amiga.";b.focus()};
  bx.onclick=closeCf;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!cf.hidden&&!bx.hidden)closeCf()});
  $("big").hidden=false;$("vid").hidden=false;$("auto").hidden=false;
- $("xtra").innerHTML=lvHTML(extra,levels.length-1,"Nivel extra, 2026");$("xtra").addEventListener("click",e=>{const f=e.target.closest(".pol[data-l],.film button");if(f)openLb(levels[+f.dataset.l].ph,+f.dataset.i)});$("xtra").addEventListener("keydown",e=>{const f=e.target.closest(".pol[data-l]");if(f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();f.click()}});
+ $("xtra").innerHTML=lvHTML(extra,levels.indexOf(extra),"Nivel extra, las gatas");$("xtra").addEventListener("click",e=>{const f=e.target.closest(".pol[data-l],.film button");if(f)openLb(levels[+f.dataset.l].ph,+f.dataset.i)});$("xtra").addEventListener("keydown",e=>{const f=e.target.closest(".pol[data-l]");if(f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();f.click()}});
  document.querySelectorAll("#xtra .stack").forEach(st=>io.observe(st));
- $("xtra2").innerHTML=lvHTML(extra2,levels.length-1,"Nivel extra, la exploradora");
+ $("xtra2").innerHTML=lvHTML(extra2,levels.indexOf(extra2),"Nivel extra, la exploradora");
  $("xtra2").addEventListener("click",e=>{const f=e.target.closest(".pol[data-l],.film button");if(f)openLb(levels[+f.dataset.l].ph,+f.dataset.i)});
  $("xtra2").addEventListener("keydown",e=>{const f=e.target.closest(".pol[data-l]");if(f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();f.click()}});
  document.querySelectorAll("#xtra2 .stack").forEach(st=>io.observe(st));
